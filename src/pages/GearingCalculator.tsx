@@ -1,21 +1,17 @@
 import * as React from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { CalculatorShell } from '@/components/calculators/CalculatorShell'
 import { ShareControls } from '@/components/calculators/ShareControls'
+import { CoreBar } from '@/components/calculators/CoreBar'
 import { Card, CardHeader, CardTitle, CardValue } from '@/components/ui/card'
 import { NumberField } from '@/components/ui/number-field'
-import { UnitToggle, type UnitSystem } from '@/components/ui/unit-toggle'
 import { Input } from '@/components/ui/input'
 import { calcGearing } from '@/lib/physics/gearing'
-import { mmToIn, inToMm, kphToMph, mphToKph } from '@/lib/physics/units'
 import { formatNumber, formatSpeed } from '@/lib/format'
 import { buildMeta } from '@/lib/site'
-
-function getNumber(params: URLSearchParams, key: string, fallback: number) {
-  const raw = params.get(key)
-  const value = raw ? Number(raw) : Number.NaN
-  return Number.isFinite(value) ? value : fallback
-}
+import { useCalculatorState } from '@/lib/state/useCalculatorState'
+import type { UnitSystem } from '@/components/ui/unit-toggle'
+import { kphToMph, mphToKph } from '@/lib/physics/units'
 
 function parseRatios(value: string) {
   return value
@@ -24,54 +20,44 @@ function parseRatios(value: string) {
     .filter((entry) => Number.isFinite(entry) && entry > 0)
 }
 
+function useShareUrl(search: string) {
+  const location = useLocation()
+  return React.useMemo(() => {
+    if (typeof window === 'undefined') return `${location.pathname}${search}`
+    return `${window.location.origin}${location.pathname}${search}`
+  }, [location.pathname, search])
+}
+
 export function GearingCalculator() {
-  const [searchParams, setSearchParams] = useSearchParams()
+  const { core, calc, updateCore, updateCalc, search, getSearchForCalc } = useCalculatorState('gearing')
   const [unitSystem, setUnitSystem] = React.useState<UnitSystem>('metric')
-
-  const [redlineRpm, setRedlineRpm] = React.useState(() => getNumber(searchParams, 'redline', 7000))
-  const [gearRatiosRaw, setGearRatiosRaw] = React.useState(
-    () => searchParams.get('ratios') ?? '3.5, 2.1, 1.4, 1.0, 0.82'
-  )
-  const [finalDrive, setFinalDrive] = React.useState(() => getNumber(searchParams, 'fd', 4.1))
-  const [tireDiameterMm, setTireDiameterMm] = React.useState(() => getNumber(searchParams, 'tire', 650))
-  const [targetTopSpeedKph, setTargetTopSpeedKph] = React.useState(() => getNumber(searchParams, 'target', 220))
-
-  const gearRatios = React.useMemo(() => parseRatios(gearRatiosRaw), [gearRatiosRaw])
+  const [gearRatiosRaw, setGearRatiosRaw] = React.useState(calc.gearRatios.join(', '))
 
   React.useEffect(() => {
-    const params = new URLSearchParams()
-    params.set('redline', redlineRpm.toString())
-    params.set('ratios', gearRatiosRaw)
-    params.set('fd', finalDrive.toString())
-    params.set('tire', tireDiameterMm.toString())
-    params.set('target', targetTopSpeedKph.toString())
-    setSearchParams(params, { replace: true })
-  }, [redlineRpm, gearRatiosRaw, finalDrive, tireDiameterMm, targetTopSpeedKph, setSearchParams])
+    setGearRatiosRaw(calc.gearRatios.join(', '))
+  }, [calc.gearRatios])
 
   const output = calcGearing({
-    redlineRpm,
-    gearRatios,
-    finalDrive,
-    tireDiameterMm,
-    targetTopSpeedKph,
+    redlineRpm: calc.redlineRpm,
+    gearRatios: calc.gearRatios,
+    finalDrive: calc.finalDrive,
+    rollingRadiusMm: core.rollingRadiusMm,
+    targetTopSpeedKph: calc.targetTopSpeedKph,
   })
 
+  const shareUrl = useShareUrl(search)
+
   const payload = {
-    version: buildMeta.commit,
-    buildTime: buildMeta.buildTime,
-    inputs: {
-      redlineRpm,
-      gearRatios,
-      finalDrive,
-      tireDiameterMm,
-      targetTopSpeedKph,
-    },
+    calculatorId: 'gearing',
+    schemaVersion: 1,
+    core,
+    calc,
     outputs: output,
+    units: 'SI',
+    gitHash: buildMeta.commit,
+    buildTime: buildMeta.buildTime,
   }
 
-  const lengthUnit = unitSystem === 'imperial' ? 'in' : 'mm'
-  const toLengthDisplay = (valueMm: number) => (unitSystem === 'imperial' ? mmToIn(valueMm) : valueMm)
-  const fromLengthDisplay = (value: number) => (unitSystem === 'imperial' ? inToMm(value) : value)
   const speedUnit = unitSystem === 'imperial' ? 'mph' : 'km/h'
   const toSpeedDisplay = (valueKph: number) => (unitSystem === 'imperial' ? kphToMph(valueKph) : valueKph)
   const fromSpeedDisplay = (value: number) => (unitSystem === 'imperial' ? mphToKph(value) : value)
@@ -80,32 +66,50 @@ export function GearingCalculator() {
     <CalculatorShell
       title="Gearing Sanity Checker"
       description="Map redline speeds, shift drops, and final drive targets."
-      share={<ShareControls query={searchParams.toString()} payload={payload} />}
+      calcId="gearing"
+      getSearchForCalc={getSearchForCalc}
+      share={<ShareControls url={shareUrl} payload={payload} />}
+      coreBar={<CoreBar core={core} unitSystem={unitSystem} onUnitChange={setUnitSystem} onChange={updateCore} />}
       inputs={
         <div className="space-y-4">
-          <UnitToggle value={unitSystem} onChange={setUnitSystem} />
-          <NumberField label="Redline" value={redlineRpm} onChange={setRedlineRpm} unit="rpm" min={5000} max={9000} />
+          <NumberField
+            label="Redline"
+            value={calc.redlineRpm}
+            onChange={(value) => updateCalc({ redlineRpm: value })}
+            unit="rpm"
+            min={5000}
+            max={9000}
+          />
           <label className="flex flex-col gap-2 text-sm text-muted">
             <span className="text-xs uppercase tracking-[0.2em]">Gear ratios</span>
-            <Input value={gearRatiosRaw} onChange={(event) => setGearRatiosRaw(event.target.value)} />
+            <Input
+              value={gearRatiosRaw}
+              onChange={(event) => {
+                const value = event.target.value
+                setGearRatiosRaw(value)
+                const parsed = parseRatios(value)
+                if (parsed.length) {
+                  updateCalc({ gearRatios: parsed })
+                }
+              }}
+            />
             <span className="text-xs text-muted/70">Comma-separated, highest to lowest.</span>
           </label>
-          <NumberField label="Final drive" value={finalDrive} onChange={setFinalDrive} min={2.5} max={5.5} step={0.05} />
           <NumberField
-            label="Tire diameter"
-            value={toLengthDisplay(tireDiameterMm)}
-            onChange={(value) => setTireDiameterMm(fromLengthDisplay(value))}
-            unit={lengthUnit}
-            min={unitSystem === 'imperial' ? 20 : 500}
-            max={unitSystem === 'imperial' ? 28 : 720}
+            label="Final drive"
+            value={calc.finalDrive}
+            onChange={(value) => updateCalc({ finalDrive: value })}
+            min={2.5}
+            max={5.5}
+            step={0.05}
           />
           <NumberField
             label="Target top speed"
-            value={toSpeedDisplay(targetTopSpeedKph)}
-            onChange={(value) => setTargetTopSpeedKph(fromSpeedDisplay(value))}
+            value={toSpeedDisplay(calc.targetTopSpeedKph)}
+            onChange={(value) => updateCalc({ targetTopSpeedKph: fromSpeedDisplay(value) })}
             unit={speedUnit}
-            min={120}
-            max={320}
+            min={unitSystem === 'imperial' ? 75 : 120}
+            max={unitSystem === 'imperial' ? 200 : 320}
             step={5}
           />
         </div>

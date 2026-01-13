@@ -100,7 +100,7 @@ export function HomePage() {
             </Card>
             <Card className="border-accent-2/40">
               <CardHeader>
-                <CardTitle>Power-to-Weight</CardTitle>
+                <CardTitle>Accel Envelope</CardTitle>
               </CardHeader>
               <p className="text-sm text-muted">See where traction ends and power begins.</p>
             </Card>

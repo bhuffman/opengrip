@@ -24,6 +24,7 @@ const routes = [
   ...docRoutes,
   '/calculators',
   '/calculators/cg-load-transfer',
+  '/calculators/accel-envelope',
   '/calculators/power-weight',
   '/calculators/gearing',
   '/changelog',

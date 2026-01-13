@@ -1,5 +1,6 @@
 import { Container } from '@/components/layout/Container'
 import { buildMeta, siteConfig } from '@/lib/site'
+import { formatDateIso, formatDateTimeIso } from '@/lib/format'
 
 export function Footer() {
   return (
@@ -8,8 +9,7 @@ export function Footer() {
         <div className="flex flex-col gap-1">
           <span>Docs: {siteConfig.docsLicense} • Code: {siteConfig.codeLicense}</span>
           <span>
-            Version {buildMeta.commit} • {new Date(buildMeta.commitDate).toLocaleDateString()} • Built{' '}
-            {new Date(buildMeta.buildTime).toLocaleString()}
+            Version {buildMeta.commit} • {formatDateIso(buildMeta.commitDate)} • Built {formatDateTimeIso(buildMeta.buildTime)}
           </span>
         </div>
         <div className="flex flex-col gap-1 text-muted/80">

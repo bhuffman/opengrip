@@ -1,34 +1,49 @@
 import { describe, expect, it } from 'vitest'
-import { calcPowerWeight } from '@/lib/physics/power'
+import { computeAccelEnvelope } from '@/lib/physics/power'
 
-const input = {
+const baseInput = {
   massKg: 1000,
-  powerKw: 100,
-  tireRadiusMm: 300,
-  drivenWheels: 'RWD' as const,
-  mu: 1,
-  drivetrainLossPct: 10,
+  wheelbaseMm: 2600,
+  cgHeightMm: 500,
+  frontWeightDistPct: 55,
+  powerWhp: 300,
+  drivetrainLossPct: 15,
+  drivetrain: 'RWD' as const,
+  mu: 1.1,
   aeroEnabled: false,
-  aeroCdA: 0.6,
-  airDensity: 1.225,
+  dragAreaM2: 1.8,
+  airDensityKgM3: 1.225,
+  rollingResistanceEnabled: false,
+  rollingResistanceCoeff: 0.015,
 }
 
-describe('calcPowerWeight', () => {
-  it('computes traction and switch speed', () => {
-    const output = calcPowerWeight(input)
-    const expectedPower = 100000 * 0.9
-    const expectedTraction = 1000 * 9.80665 * 0.55
-    const expectedSwitch = expectedPower / expectedTraction
-
-    expect(output.powerAtWheelsW).toBeCloseTo(expectedPower, 3)
-    expect(output.tractionForceN).toBeCloseTo(expectedTraction, 3)
-    expect(output.switchSpeedMs).toBeCloseTo(expectedSwitch, 3)
+describe('computeAccelEnvelope', () => {
+  it('decreases power-limited acceleration with speed', () => {
+    const output = computeAccelEnvelope(baseInput)
+    const low = output.points.find((point) => point.v_mps >= 5)
+    const high = output.points.find((point) => point.v_mps >= 40)
+    expect(low?.a_power_mps2).toBeGreaterThan(high?.a_power_mps2 ?? 0)
   })
 
-  it('returns positive acceleration times', () => {
-    const output = calcPowerWeight(input)
-    expect(output.accelTimes.zeroToSixty).toBeGreaterThan(0)
-    expect(output.accelTimes.fortyToHundred).toBeGreaterThan(0)
-    expect(output.accelTimes.sixtyToOneTwenty).toBeGreaterThan(0)
+  it('matches the analytical traction/power crossover', () => {
+    const output = computeAccelEnvelope(baseInput)
+    const powerAtWheels = baseInput.powerWhp * 745.699872 * (1 - baseInput.drivetrainLossPct / 100)
+    const aTrac = output.points[0].a_trac_mps2
+    const expected = powerAtWheels / (baseInput.massKg * aTrac)
+    expect(output.vCross_mps).toBeCloseTo(expected, 3)
+  })
+
+  it('increases RWD traction accel with mu, rear weight, and CG height', () => {
+    const lowMu = computeAccelEnvelope({ ...baseInput, mu: 0.9 })
+    const highMu = computeAccelEnvelope({ ...baseInput, mu: 1.2 })
+    expect(highMu.points[0].a_trac_mps2).toBeGreaterThan(lowMu.points[0].a_trac_mps2)
+
+    const frontHeavy = computeAccelEnvelope({ ...baseInput, frontWeightDistPct: 60 })
+    const rearHeavy = computeAccelEnvelope({ ...baseInput, frontWeightDistPct: 50 })
+    expect(rearHeavy.points[0].a_trac_mps2).toBeGreaterThan(frontHeavy.points[0].a_trac_mps2)
+
+    const lowCg = computeAccelEnvelope({ ...baseInput, cgHeightMm: 400 })
+    const highCg = computeAccelEnvelope({ ...baseInput, cgHeightMm: 600 })
+    expect(highCg.points[0].a_trac_mps2).toBeGreaterThan(lowCg.points[0].a_trac_mps2)
   })
 })

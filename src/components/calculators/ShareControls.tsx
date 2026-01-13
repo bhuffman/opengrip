@@ -2,16 +2,13 @@ import * as React from 'react'
 import { Button } from '@/components/ui/button'
 
 export type ShareControlsProps = {
-  query: string
+  url: string
   payload: Record<string, unknown>
 }
 
-export function ShareControls({ query, payload }: ShareControlsProps) {
+export function ShareControls({ url, payload }: ShareControlsProps) {
   const [status, setStatus] = React.useState<string | null>(null)
-  const link =
-    typeof window === 'undefined'
-      ? `/?${query}`
-      : `${window.location.origin}${window.location.pathname}?${query}`
+  const link = url
 
   async function copy(text: string, label: string) {
     if (typeof navigator === 'undefined') return

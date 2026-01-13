@@ -31,6 +31,7 @@ export const routes: RouteObject[] = [
       },
       { path: 'calculators', element: <CalculatorsIndex /> },
       { path: 'calculators/cg-load-transfer', element: <CgCalculator /> },
+      { path: 'calculators/accel-envelope', element: <PowerWeightCalculator /> },
       { path: 'calculators/power-weight', element: <PowerWeightCalculator /> },
       { path: 'calculators/gearing', element: <GearingCalculator /> },
       { path: 'changelog', element: <ChangelogPage /> },

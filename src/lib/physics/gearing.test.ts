@@ -7,7 +7,7 @@ describe('calcGearing', () => {
       redlineRpm: 7000,
       gearRatios: [3.5, 2.1, 1.4, 1.0],
       finalDrive: 4.1,
-      tireDiameterMm: 650,
+      rollingRadiusMm: 325,
       targetTopSpeedKph: 200,
     })
 

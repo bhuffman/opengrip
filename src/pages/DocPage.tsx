@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { getDocBySlug } from '@/lib/docs'
 import { buildMeta, siteConfig } from '@/lib/site'
+import { formatDateIso } from '@/lib/format'
 
 export function DocPage() {
   const params = useParams()
@@ -88,9 +89,7 @@ export function DocPage() {
           </a>
         </div>
         <div>Path: {doc.path}</div>
-        <div>
-          Commit: {buildMeta.commit} • {new Date(buildMeta.commitDate).toLocaleDateString()}
-        </div>
+        <div>Commit: {buildMeta.commit} • {formatDateIso(buildMeta.commitDate)}</div>
         <div>License: {siteConfig.docsLicense}</div>
       </Card>
     </div>

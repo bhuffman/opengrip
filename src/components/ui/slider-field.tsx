@@ -47,7 +47,7 @@ export function SliderField({
           step={step}
           min={min}
           max={max}
-          className="w-24"
+          className="min-w-[6.5rem] w-28 tabular-nums"
         />
       </div>
       {help ? <span className="text-xs text-muted/70">{help}</span> : null}

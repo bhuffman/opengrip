@@ -1,106 +1,139 @@
-import { kgToN, kWToW, mmToM } from '@/lib/physics/units'
+import { G, mmToM } from '@/lib/physics/units'
+import type { Drivetrain } from '@/lib/state/types'
 
-export type DriveType = 'RWD' | 'FWD' | 'AWD'
-
-export type PowerWeightInput = {
+export type AccelEnvelopeInput = {
   massKg: number
-  powerKw: number
-  tireRadiusMm: number
-  drivenWheels: DriveType
-  mu: number
+  wheelbaseMm: number
+  cgHeightMm: number
+  frontWeightDistPct: number
+  powerWhp: number
   drivetrainLossPct: number
+  drivetrain: Drivetrain
+  mu: number
   aeroEnabled: boolean
-  aeroCdA: number
-  airDensity: number
+  dragAreaM2: number
+  airDensityKgM3: number
+  rollingResistanceEnabled: boolean
+  rollingResistanceCoeff: number
+  speedMaxMps?: number
+  speedStepMps?: number
 }
 
-export type PowerWeightOutput = {
-  tractionForceN: number
-  powerAtWheelsW: number
-  switchSpeedMs: number
-  wheelTorqueTractionNm: number
+export type AccelPoint = {
+  v_mps: number
+  a_trac_mps2: number
+  a_power_mps2: number
+  a_net_mps2: number
+  regime: 'TRAC' | 'POWER' | 'DRAG'
+}
+
+export type AccelEnvelopeOutput = {
+  points: AccelPoint[]
+  vCross_mps: number
   accelTimes: {
     zeroToSixty: number
     fortyToHundred: number
     sixtyToOneTwenty: number
   }
+  terminalSpeed_mps: number | null
+  warnings: string[]
 }
 
-const driveWeightLookup: Record<DriveType, number> = {
-  RWD: 0.55,
-  FWD: 0.6,
-  AWD: 1,
-}
+const POWER_WATT_PER_WHP = 745.699872
+const MIN_SPEED_MPS = 1
+const INTEGRATION_STEP_MPS = 0.5
+const MIN_ACCEL_MPS2 = 0.1
 
-function timeToSpeed(targetMs: number, input: PowerWeightInput, tractionForceN: number, powerAtWheelsW: number) {
-  const dt = 0.05
-  let t = 0
-  let v = 0
+function getTractionAccel(input: AccelEnvelopeInput) {
+  const fF = input.frontWeightDistPct / 100
+  const wheelbaseM = mmToM(input.wheelbaseMm)
+  const cgHeightM = mmToM(input.cgHeightMm)
+  const warnings: string[] = []
+  let aTrac = 0
 
-  while (v < targetMs && t < 120) {
-    const forcePower = powerAtWheelsW / Math.max(v, 0.5)
-    const forceAvailable = Math.min(tractionForceN, forcePower)
-    const drag = input.aeroEnabled
-      ? 0.5 * input.airDensity * input.aeroCdA * v * v
-      : 0
-    const netForce = Math.max(forceAvailable - drag, 0)
-    const accel = netForce / input.massKg
-    v += accel * dt
-    t += dt
+  if (input.drivetrain === 'RWD') {
+    const denom = 1 - (input.mu * cgHeightM) / wheelbaseM
+    if (denom <= 0) warnings.push('invalid_weight_transfer_ratio')
+    aTrac = (input.mu * G * (1 - fF)) / Math.max(denom, 0.05)
+  } else if (input.drivetrain === 'FWD') {
+    const denom = 1 + (input.mu * cgHeightM) / wheelbaseM
+    aTrac = (input.mu * G * fF) / denom
+  } else {
+    aTrac = input.mu * G
   }
 
-  return t
+  return { aTrac, warnings }
 }
 
-function timeBetweenSpeeds(
-  startMs: number,
-  endMs: number,
-  input: PowerWeightInput,
-  tractionForceN: number,
-  powerAtWheelsW: number
-) {
-  const dt = 0.05
-  let t = 0
-  let v = startMs
+function getPowerAtWheelsW(input: AccelEnvelopeInput) {
+  const powerCrankW = input.powerWhp * POWER_WATT_PER_WHP
+  return powerCrankW * (1 - input.drivetrainLossPct / 100)
+}
 
-  while (v < endMs && t < 120) {
-    const forcePower = powerAtWheelsW / Math.max(v, 0.5)
-    const forceAvailable = Math.min(tractionForceN, forcePower)
-    const drag = input.aeroEnabled
-      ? 0.5 * input.airDensity * input.aeroCdA * v * v
+export function computeAccelEnvelope(input: AccelEnvelopeInput): AccelEnvelopeOutput {
+  const warnings: string[] = []
+  const { aTrac, warnings: tractionWarnings } = getTractionAccel(input)
+  warnings.push(...tractionWarnings)
+
+  const powerAtWheelsW = getPowerAtWheelsW(input)
+  const vCross_mps = powerAtWheelsW > 0 && aTrac > 0 ? powerAtWheelsW / (input.massKg * aTrac) : 0
+
+  const maxSpeed = input.speedMaxMps ?? 80
+  const step = input.speedStepMps ?? 0.5
+  const points: AccelPoint[] = []
+  let terminalSpeed: number | null = null
+
+  const getNetAccel = (v: number) => {
+    const vSafe = Math.max(v, MIN_SPEED_MPS)
+    const aPower = powerAtWheelsW / (vSafe * input.massKg)
+    const aLimit = Math.min(aTrac, aPower)
+    const aRoll = input.rollingResistanceEnabled ? input.rollingResistanceCoeff * G : 0
+    const aDrag = input.aeroEnabled
+      ? (0.5 * input.airDensityKgM3 * input.dragAreaM2 * v * v) / input.massKg
       : 0
-    const netForce = Math.max(forceAvailable - drag, 0)
-    const accel = netForce / input.massKg
-    v += accel * dt
-    t += dt
+    return Math.max(aLimit - aDrag - aRoll, 0)
   }
 
-  return t
-}
+  for (let v = 0; v <= maxSpeed; v += step) {
+    const vSafe = Math.max(v, MIN_SPEED_MPS)
+    const aPower = powerAtWheelsW / (vSafe * input.massKg)
+    const aNet = getNetAccel(v)
+    const regime = aNet <= 0.001 ? 'DRAG' : aTrac <= aPower ? 'TRAC' : 'POWER'
+    if (terminalSpeed === null && aNet <= 0.001 && v > 0) {
+      terminalSpeed = v
+    }
+    points.push({
+      v_mps: v,
+      a_trac_mps2: aTrac,
+      a_power_mps2: aPower,
+      a_net_mps2: aNet,
+      regime,
+    })
+  }
 
-export function calcPowerWeight(input: PowerWeightInput): PowerWeightOutput {
-  const weightN = kgToN(input.massKg)
-  const driveWeight = weightN * driveWeightLookup[input.drivenWheels]
-  const tractionForceN = driveWeight * input.mu
+  if (terminalSpeed !== null) warnings.push('terminal_speed_reached')
 
-  const powerAtWheelsW = kWToW(input.powerKw) * (1 - input.drivetrainLossPct / 100)
-  const safeTraction = Math.max(tractionForceN, 1)
-  const switchSpeedMs = powerAtWheelsW / safeTraction
-  const wheelTorqueTractionNm = tractionForceN * mmToM(input.tireRadiusMm)
-
-  const zeroToSixty = timeToSpeed(26.8224, input, tractionForceN, powerAtWheelsW)
-  const fortyToHundred = timeBetweenSpeeds(17.8816, 44.704, input, tractionForceN, powerAtWheelsW)
-  const sixtyToOneTwenty = timeBetweenSpeeds(26.8224, 53.6448, input, tractionForceN, powerAtWheelsW)
+  const integrateTime = (startMps: number, endMps: number) => {
+    let t = 0
+    for (let v = startMps; v < endMps; v += INTEGRATION_STEP_MPS) {
+      const aNet = getNetAccel(v)
+      if (aNet < MIN_ACCEL_MPS2) {
+        return Number.POSITIVE_INFINITY
+      }
+      t += INTEGRATION_STEP_MPS / aNet
+    }
+    return t
+  }
 
   return {
-    tractionForceN,
-    powerAtWheelsW,
-    switchSpeedMs,
-    wheelTorqueTractionNm,
+    points,
+    vCross_mps,
     accelTimes: {
-      zeroToSixty,
-      fortyToHundred,
-      sixtyToOneTwenty,
+      zeroToSixty: integrateTime(0, 26.8224),
+      fortyToHundred: integrateTime(17.8816, 44.704),
+      sixtyToOneTwenty: integrateTime(26.8224, 53.6448),
     },
+    terminalSpeed_mps: terminalSpeed,
+    warnings,
   }
 }

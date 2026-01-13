@@ -4,7 +4,7 @@ export type GearingInput = {
   redlineRpm: number
   gearRatios: number[]
   finalDrive: number
-  tireDiameterMm: number
+  rollingRadiusMm: number
   targetTopSpeedKph: number
 }
 
@@ -28,7 +28,7 @@ export function calcGearing(input: GearingInput): GearingOutput {
     }
   }
 
-  const circumferenceM = Math.PI * mmToM(input.tireDiameterMm)
+  const circumferenceM = Math.PI * 2 * mmToM(input.rollingRadiusMm)
   const speedsKph = input.gearRatios.map((ratio) => {
     const wheelRps = input.redlineRpm / 60 / (ratio * input.finalDrive)
     const speedMs = wheelRps * circumferenceM
