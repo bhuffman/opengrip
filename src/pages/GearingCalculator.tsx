@@ -68,7 +68,6 @@ export function GearingCalculator() {
       description="Map redline speeds, shift drops, and final drive targets."
       calcId="gearing"
       getSearchForCalc={getSearchForCalc}
-      containerClassName="max-w-7xl"
       share={<ShareControls url={shareUrl} payload={payload} />}
       coreBar={<CoreBar core={core} unitSystem={unitSystem} onUnitChange={setUnitSystem} onChange={updateCore} />}
       inputs={

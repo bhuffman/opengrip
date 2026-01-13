@@ -85,7 +85,6 @@ export function PowerWeightCalculator() {
       description="Understand where you are traction-limited versus power-limited across speed."
       calcId="accel-envelope"
       getSearchForCalc={getSearchForCalc}
-      containerClassName="max-w-7xl"
       share={<ShareControls url={shareUrl} payload={payload} />}
       coreBar={<CoreBar core={core} unitSystem={unitSystem} onUnitChange={setUnitSystem} onChange={updateCore} />}
       inputs={

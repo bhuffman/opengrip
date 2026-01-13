@@ -244,7 +244,6 @@ export function CgCalculator() {
       description="Quasi-static wheel load estimation with explicit transfer math and sensitivities."
       calcId="cg-load-transfer"
       getSearchForCalc={getSearchForCalc}
-      containerClassName="max-w-7xl"
       share={<ShareControls url={shareUrl} payload={payload} />}
       coreBar={<CoreBar core={core} unitSystem={unitSystem} onUnitChange={setUnitSystem} onChange={updateCore} />}
       inputs={
