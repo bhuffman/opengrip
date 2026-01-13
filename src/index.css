@@ -1,0 +1,80 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 247 248 250;
+  --fg: 19 23 31;
+  --muted: 98 109 125;
+  --panel: 255 255 255;
+  --accent: 13 120 94;
+  --accent-2: 226 110 36;
+  --border: 219 225 235;
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: 13 17 24;
+  --fg: 240 244 248;
+  --muted: 155 168 186;
+  --panel: 20 26 35;
+  --accent: 54 205 159;
+  --accent-2: 243 142 77;
+  --border: 37 46 62;
+  color-scheme: dark;
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground font-sans min-h-screen;
+  background-image:
+    radial-gradient(circle at top left, rgb(var(--accent) / 0.08), transparent 45%),
+    radial-gradient(circle at top right, rgb(var(--accent-2) / 0.12), transparent 35%),
+    linear-gradient(0deg, rgb(var(--border) / 0.2) 1px, transparent 1px);
+  background-size: auto, auto, 24px 24px;
+  background-attachment: fixed;
+}
+
+code,
+pre {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+::selection {
+  background: rgb(var(--accent) / 0.2);
+}
+
+.prose {
+  --tw-prose-body: rgb(var(--fg));
+  --tw-prose-headings: rgb(var(--fg));
+  --tw-prose-links: rgb(var(--accent));
+  --tw-prose-bold: rgb(var(--fg));
+  --tw-prose-counters: rgb(var(--muted));
+  --tw-prose-bullets: rgb(var(--muted));
+  --tw-prose-hr: rgb(var(--border));
+  --tw-prose-quotes: rgb(var(--fg));
+  --tw-prose-quote-borders: rgb(var(--border));
+  --tw-prose-captions: rgb(var(--muted));
+  --tw-prose-code: rgb(var(--accent-2));
+  --tw-prose-pre-code: rgb(var(--fg));
+  --tw-prose-pre-bg: rgb(var(--panel));
+  --tw-prose-th-borders: rgb(var(--border));
+  --tw-prose-td-borders: rgb(var(--border));
+}
+
+.prose :where(h1, h2, h3, h4, h5, h6) > a {
+  margin-left: 0.4rem;
+  text-decoration: none;
+  opacity: 0.4;
+  font-weight: 400;
+}
+
+.prose :where(h1, h2, h3, h4, h5, h6):hover > a {
+  opacity: 1;
+}

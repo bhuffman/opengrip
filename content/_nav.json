@@ -1,0 +1,87 @@
+[
+  {
+    "section": "Principles",
+    "items": [
+      {
+        "title": "Mission & Scope",
+        "slug": "principles/mission",
+        "path": "content/principles/mission.md"
+      },
+      {
+        "title": "Open Simplicity",
+        "slug": "principles/open-simplicity",
+        "path": "content/principles/open-simplicity.md"
+      },
+      {
+        "title": "Credibility First",
+        "slug": "principles/credibility",
+        "path": "content/principles/credibility.md"
+      }
+    ]
+  },
+  {
+    "section": "Rulebook",
+    "items": [
+      {
+        "title": "Rulebook Overview",
+        "slug": "rules/overview",
+        "path": "content/rules/overview.md"
+      },
+      {
+        "title": "Safety & Legal",
+        "slug": "rules/safety-legal",
+        "path": "content/rules/safety-legal.md"
+      },
+      {
+        "title": "Data Transparency",
+        "slug": "rules/data-transparency",
+        "path": "content/rules/data-transparency.md"
+      }
+    ]
+  },
+  {
+    "section": "Engineering",
+    "items": [
+      {
+        "title": "CG & Load Transfer",
+        "slug": "engineering/cg-load-transfer",
+        "path": "content/engineering/cg-load-transfer.md"
+      },
+      {
+        "title": "Power-to-Weight",
+        "slug": "engineering/power-to-weight",
+        "path": "content/engineering/power-to-weight.md"
+      },
+      {
+        "title": "Gearing Basics",
+        "slug": "engineering/gearing-basics",
+        "path": "content/engineering/gearing-basics.md"
+      }
+    ]
+  },
+  {
+    "section": "Build Guides",
+    "items": [
+      {
+        "title": "Build Guide Start",
+        "slug": "build/start",
+        "path": "content/build/start.md"
+      },
+      {
+        "title": "Testing Protocols",
+        "slug": "build/testing-protocols",
+        "path": "content/build/testing-protocols.md"
+      }
+    ]
+  },
+  {
+    "section": "Glossary",
+    "items": [
+      {
+        "title": "Glossary",
+        "slug": "glossary/index",
+        "path": "content/glossary/index.md"
+      }
+    ]
+  }
+]
