@@ -17,6 +17,7 @@ type CalculatorShellProps = {
   assumptions: React.ReactNode
   equations: React.ReactNode
   share?: React.ReactNode
+  containerClassName?: string
 }
 
 export function CalculatorShell({
@@ -30,6 +31,7 @@ export function CalculatorShell({
   assumptions,
   equations,
   share,
+  containerClassName,
 }: CalculatorShellProps) {
   const [showAssumptions, setShowAssumptions] = React.useState(true)
   const [showEquations, setShowEquations] = React.useState(false)
@@ -42,7 +44,7 @@ export function CalculatorShell({
   }, [title, description])
 
   return (
-    <Container className="py-10">
+    <Container className={cn('py-10', containerClassName)}>
       <div className="space-y-6">
         <CalculatorTabs activeId={calcId} getSearchForCalc={getSearchForCalc} />
         <div className="flex flex-wrap items-center justify-between gap-4">

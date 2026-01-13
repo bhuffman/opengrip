@@ -48,7 +48,27 @@ export type ParsedState = {
   hasCore: boolean
 }
 
-const CORE_KEYS = new Set(['m', 'wb', 'tf', 'tr', 'h', 'fw', 'pw', 'ls', 'dr', 'rr', 'mu', 'mux', 'rho', 'crr', 'cda', 'aero'])
+const CORE_KEYS = new Set([
+  'm',
+  'wb',
+  'tf',
+  'tr',
+  'h',
+  'fw',
+  'pw',
+  'ls',
+  'loss',
+  'dr',
+  'td',
+  'rr',
+  'mu',
+  'mux',
+  'rho',
+  'crr',
+  'cda',
+  'aero',
+  'ae',
+])
 
 function parseScaled(value: string, divisor: number, fallbackDivisor = divisor) {
   const parsed = Number(value)
@@ -96,6 +116,8 @@ export function parseStateFromSearch(search: string): ParsedState {
   let hasCore = false
   let pendingLatG: number | null = null
   let pendingDir: 'L' | 'R' = 'L'
+  let pendingMuPreset: CoreStateV1['muPreset'] | null = null
+  let pendingMuOverride: number | null = null
 
   for (const token of tokens.slice(sliceStart)) {
     if (token === 'aero0' || token === 'aero1') {
@@ -180,12 +202,13 @@ export function parseStateFromSearch(search: string): ParsedState {
         if (raw === 'a') core.muPreset = 'aggressive'
         if (raw === 's') core.muPreset = 'slick'
         const value = parseScaled(raw, 100, 10)
-        if (value !== null) core.muOverride = value
+        if (value !== null) pendingMuOverride = value
+        if (raw === 'e' || raw === 'a' || raw === 's') pendingMuPreset = core.muPreset
         break
       }
       case 'mux': {
         const value = parseScaled(raw, 1000, 10)
-        if (value !== null) core.muOverride = value
+        if (value !== null) pendingMuOverride = value
         break
       }
       case 'rho': {
@@ -292,6 +315,12 @@ export function parseStateFromSearch(search: string): ParsedState {
     const signedLatG = pendingDir === 'L' ? -Math.abs(pendingLatG) : Math.abs(pendingLatG)
     calc['cg-load-transfer'] = { ...calc['cg-load-transfer'], latG: signedLatG }
   }
+  if (pendingMuPreset !== null) {
+    core.muPreset = pendingMuPreset
+  }
+  if (pendingMuOverride !== null) {
+    core.muOverride = pendingMuOverride
+  }
 
   return {
     version: version === 1 ? 1 : 1,
@@ -335,7 +364,7 @@ export function serializeStateToSearch(state: AppStateV1, calcId?: CalculatorId)
     if (calcId === 'cg-load-transfer') {
       const cg = calcState as CgCalcStateV1
       tokens.push(toToken('g', Math.round(Math.abs(cg.latG) * 100)))
-      tokens.push(toToken('dir', cg.latG < 0 ? 'L' : 'R'))
+      tokens.push(toToken('dir', cg.latG <= 0 ? 'L' : 'R'))
       tokens.push(toToken('ax', Math.round(cg.longG * 100)))
       tokens.push(toToken('sp', Math.round(cg.speedKph)))
     }

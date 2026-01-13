@@ -13,6 +13,7 @@ import { G, hpToKW, kgToN, kphToMph, mphToKph } from '@/lib/physics/units'
 import { formatForce, formatNumber, formatSpeed } from '@/lib/format'
 import { buildMeta } from '@/lib/site'
 import type { CoreStateV1 } from '@/lib/state/types'
+import { resolveMu } from '@/lib/physics/tires'
 
 function useShareUrl(search: string) {
   const location = useLocation()
@@ -233,7 +234,7 @@ export function CgCalculator() {
   const toSpeedDisplay = (valueKph: number) => (unitSystem === 'imperial' ? kphToMph(valueKph) : valueKph)
   const fromSpeedDisplay = (value: number) => (unitSystem === 'imperial' ? mphToKph(value) : value)
 
-  const powerW = hpToKW(core.powerWhp) * 1000
+  const powerW = hpToKW(core.powerWhp) * 1000 * (1 - core.drivetrainLossPct / 100)
   const speedMs = Math.max(calc.speedKph / 3.6, 1)
   const powerLimitG = powerW / (core.massKg * speedMs * G)
 
@@ -243,6 +244,7 @@ export function CgCalculator() {
       description="Quasi-static wheel load estimation with explicit transfer math and sensitivities."
       calcId="cg-load-transfer"
       getSearchForCalc={getSearchForCalc}
+      containerClassName="max-w-7xl"
       share={<ShareControls url={shareUrl} payload={payload} />}
       coreBar={<CoreBar core={core} unitSystem={unitSystem} onUnitChange={setUnitSystem} onChange={updateCore} />}
       inputs={
@@ -325,7 +327,7 @@ export function CgCalculator() {
                 <EnvelopeChart
                   latG={calc.latG}
                   longG={calc.longG}
-                  mu={core.mu}
+                  mu={resolveMu(core)}
                   powerLimitG={powerLimitG}
                 />
                 <div className="text-xs text-muted">

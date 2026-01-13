@@ -1,8 +1,10 @@
 import { SliderField } from '@/components/ui/slider-field'
 import { ToggleGroup } from '@/components/ui/toggle-group'
+import { NumberField } from '@/components/ui/number-field'
 import { UnitToggle, type UnitSystem } from '@/components/ui/unit-toggle'
 import type { CoreStateV1 } from '@/lib/state/types'
 import { hpToKW, kWToHp, inToMm, kgToLb, lbToKg, mmToIn } from '@/lib/physics/units'
+import { getMuPresetValue } from '@/lib/physics/tires'
 
 export type CoreBarProps = {
   core: CoreStateV1
@@ -29,8 +31,9 @@ export function CoreBar({ core, unitSystem, onUnitChange, onChange }: CoreBarPro
   const wheelbaseRange = { min: 2000, max: 3500, step: 5 }
   const trackRange = { min: 1200, max: 2000, step: 5 }
   const cgHeightRange = { min: 250, max: 750, step: 5 }
-  const tireRange = { min: 500, max: 760, step: 5 }
+  const rollingRadiusRange = { min: 250, max: 380, step: 2 }
   const powerRange = { min: 120, max: 800, step: 5 }
+  const lossRange = { min: 5, max: 30, step: 0.5 }
 
   const massMin = unitSystem === 'imperial' ? kgToLb(massRange.min) : massRange.min
   const massMax = unitSystem === 'imperial' ? kgToLb(massRange.max) : massRange.max
@@ -48,13 +51,15 @@ export function CoreBar({ core, unitSystem, onUnitChange, onChange }: CoreBarPro
   const cgMax = unitSystem === 'imperial' ? mmToIn(cgHeightRange.max) : cgHeightRange.max
   const cgStep = unitSystem === 'imperial' ? 0.1 : cgHeightRange.step
 
-  const tireMin = unitSystem === 'imperial' ? mmToIn(tireRange.min) : tireRange.min
-  const tireMax = unitSystem === 'imperial' ? mmToIn(tireRange.max) : tireRange.max
-  const tireStep = unitSystem === 'imperial' ? 0.1 : tireRange.step
+  const rollingRadiusMin = unitSystem === 'imperial' ? mmToIn(rollingRadiusRange.min) : rollingRadiusRange.min
+  const rollingRadiusMax = unitSystem === 'imperial' ? mmToIn(rollingRadiusRange.max) : rollingRadiusRange.max
+  const rollingRadiusStep = unitSystem === 'imperial' ? 0.1 : rollingRadiusRange.step
 
   const powerMin = unitSystem === 'imperial' ? powerRange.min : hpToKW(powerRange.min)
   const powerMax = unitSystem === 'imperial' ? powerRange.max : hpToKW(powerRange.max)
   const powerStep = unitSystem === 'imperial' ? powerRange.step : 1
+  const lossStep = unitSystem === 'imperial' ? lossRange.step : lossRange.step
+  const muOverrideEnabled = core.muOverride !== null
 
   return (
     <details className="rounded-xl border border-border/70 bg-panel/70 p-4" open>
@@ -121,16 +126,16 @@ export function CoreBar({ core, unitSystem, onUnitChange, onChange }: CoreBarPro
           step={0.1}
         />
         <SliderField
-          label="Tire diameter"
-          value={roundToStep(toLengthDisplay(core.tireDiameterMm), tireStep)}
-          onChange={(value) => onChange({ tireDiameterMm: fromLengthDisplay(value) })}
+          label="Rolling radius"
+          value={roundToStep(toLengthDisplay(core.rollingRadiusMm), rollingRadiusStep)}
+          onChange={(value) => onChange({ rollingRadiusMm: fromLengthDisplay(value) })}
           unit={lengthUnit}
-          min={tireMin}
-          max={tireMax}
-          step={tireStep}
+          min={rollingRadiusMin}
+          max={rollingRadiusMax}
+          step={rollingRadiusStep}
         />
         <SliderField
-          label="Power"
+          label="Power (crank)"
           value={roundToStep(toPowerDisplay(core.powerWhp), powerStep)}
           onChange={(value) => onChange({ powerWhp: fromPowerDisplay(value) })}
           unit={powerUnit}
@@ -139,14 +144,53 @@ export function CoreBar({ core, unitSystem, onUnitChange, onChange }: CoreBarPro
           step={powerStep}
         />
         <SliderField
-          label="Tire mu"
-          value={core.mu}
-          onChange={(value) => onChange({ mu: value })}
-          unit="μ"
-          min={0.8}
-          max={1.8}
-          step={0.05}
+          label="Drivetrain loss"
+          value={core.drivetrainLossPct}
+          onChange={(value) => onChange({ drivetrainLossPct: clamp(value, lossRange.min, lossRange.max) })}
+          unit="%"
+          min={lossRange.min}
+          max={lossRange.max}
+          step={lossStep}
         />
+        <label className="flex flex-col gap-2 text-sm text-muted">
+          <span className="text-xs uppercase tracking-[0.2em]">Tire compound</span>
+          <ToggleGroup
+            value={core.muPreset}
+            onChange={(value) => onChange({ muPreset: value })}
+            options={[
+              { value: 'endurance', label: 'Endurance 200TW' },
+              { value: 'aggressive', label: 'Aggressive 200TW' },
+              { value: 'slick', label: 'Slick' },
+            ]}
+          />
+        </label>
+        <div className="flex flex-col gap-3 text-sm text-muted">
+          <label className="flex items-center justify-between text-xs uppercase tracking-[0.2em]">
+            Mu override
+            <input
+              type="checkbox"
+              checked={muOverrideEnabled}
+              onChange={(event) =>
+                onChange({
+                  muOverride: event.target.checked ? getMuPresetValue(core.muPreset) : null,
+                })
+              }
+              className="h-4 w-4 accent-foreground"
+            />
+          </label>
+          {muOverrideEnabled ? (
+            <NumberField
+              label="Explicit mu"
+              value={core.muOverride ?? getMuPresetValue(core.muPreset)}
+              onChange={(value) => onChange({ muOverride: value })}
+              min={0.6}
+              max={2.5}
+              step={0.01}
+            />
+          ) : (
+            <div className="text-xs text-muted/70">Using preset mu = {getMuPresetValue(core.muPreset).toFixed(2)}</div>
+          )}
+        </div>
         <label className="flex flex-col gap-2 text-sm text-muted">
           <span className="text-xs uppercase tracking-[0.2em]">Drivetrain</span>
           <ToggleGroup

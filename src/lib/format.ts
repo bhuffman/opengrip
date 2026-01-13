@@ -23,6 +23,7 @@ export function formatSpeed(valueKph: number, unitSystem: 'metric' | 'imperial' 
 }
 
 export function formatTime(valueSeconds: number) {
+  if (!Number.isFinite(valueSeconds)) return '—'
   return `${formatNumber(valueSeconds, 2)} s`
 }
 
