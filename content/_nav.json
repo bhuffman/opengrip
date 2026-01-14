@@ -3,19 +3,49 @@
     "section": "Principles",
     "items": [
       {
-        "title": "Mission & Scope",
-        "slug": "principles/mission",
-        "path": "content/principles/mission.md"
+        "title": "Purpose & Scope",
+        "slug": "principles/purpose-scope",
+        "path": "content/principles/purpose-scope.md"
       },
       {
-        "title": "Open Simplicity",
-        "slug": "principles/open-simplicity",
-        "path": "content/principles/open-simplicity.md"
+        "title": "Core Guiding Principles",
+        "slug": "principles/core-guiding-principles",
+        "path": "content/principles/core-guiding-principles.md"
       },
       {
-        "title": "Credibility First",
-        "slug": "principles/credibility",
-        "path": "content/principles/credibility.md"
+        "title": "Performance Control Philosophy",
+        "slug": "principles/performance-control-philosophy",
+        "path": "content/principles/performance-control-philosophy.md"
+      },
+      {
+        "title": "Vehicle Architecture",
+        "slug": "principles/vehicle-architecture",
+        "path": "content/principles/vehicle-architecture.md"
+      },
+      {
+        "title": "Aerodynamics",
+        "slug": "principles/aerodynamics",
+        "path": "content/principles/aerodynamics.md"
+      },
+      {
+        "title": "Tires",
+        "slug": "principles/tires",
+        "path": "content/principles/tires.md"
+      },
+      {
+        "title": "Controls, Electronics, and Driver Aids",
+        "slug": "principles/controls-electronics-and-driver-aids",
+        "path": "content/principles/controls-electronics-and-driver-aids.md"
+      },
+      {
+        "title": "Safety Baseline",
+        "slug": "principles/safety-baseline",
+        "path": "content/principles/safety-baseline.md"
+      },
+      {
+        "title": "Compliance, Scrutineering, and Measurement",
+        "slug": "principles/compliance-scrutineering-and-measurement",
+        "path": "content/principles/compliance-scrutineering-and-measurement.md"
       }
     ]
   },
@@ -23,19 +53,9 @@
     "section": "Rulebook",
     "items": [
       {
-        "title": "Rulebook Overview",
-        "slug": "rules/overview",
-        "path": "content/rules/overview.md"
-      },
-      {
-        "title": "Safety & Legal",
-        "slug": "rules/safety-legal",
-        "path": "content/rules/safety-legal.md"
-      },
-      {
-        "title": "Data Transparency",
-        "slug": "rules/data-transparency",
-        "path": "content/rules/data-transparency.md"
+        "title": "Base Sporting and Technical Regulations",
+        "slug": "rules/base-regulations",
+        "path": "content/rules/base-regulations.md"
       }
     ]
   },
