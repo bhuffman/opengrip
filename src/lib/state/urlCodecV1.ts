@@ -1,6 +1,7 @@
 import type {
   AccelCalcStateV1,
   AppStateV1,
+  BomTreeCalcStateV1,
   CalculatorId,
   CgCalcStateV1,
   CoreStateV1,
@@ -44,6 +45,7 @@ export type ParsedState = {
     'cg-load-transfer': Partial<CgCalcStateV1>
     'accel-envelope': Partial<AccelCalcStateV1>
     gearing: Partial<GearingCalcStateV1>
+    'bom-tree': Partial<BomTreeCalcStateV1>
   }>
   hasCore: boolean
 }

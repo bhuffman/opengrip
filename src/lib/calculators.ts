@@ -26,6 +26,12 @@ export const calculators: CalculatorMeta[] = [
     description: 'Validate redline speeds, shift drops, and final drive targets.',
     path: '/calculators/gearing',
   },
+  {
+    id: 'bom-tree',
+    title: 'BOM Tree Layout',
+    description: 'Drag and align chassis BOM nodes on a shared X scale.',
+    path: '/calculators/bom-tree',
+  },
 ]
 
 export function getCalculatorMeta(id: CalculatorId) {

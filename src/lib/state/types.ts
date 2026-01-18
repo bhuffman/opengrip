@@ -36,12 +36,15 @@ export type GearingCalcStateV1 = {
   targetTopSpeedKph: number
 }
 
-export type CalculatorId = 'cg-load-transfer' | 'accel-envelope' | 'gearing'
+export type BomTreeCalcStateV1 = Record<string, never>
+
+export type CalculatorId = 'cg-load-transfer' | 'accel-envelope' | 'gearing' | 'bom-tree'
 
 export type CalcStateById = {
   'cg-load-transfer': CgCalcStateV1
   'accel-envelope': AccelCalcStateV1
   gearing: GearingCalcStateV1
+  'bom-tree': BomTreeCalcStateV1
 }
 
 export type AppStateV1 = {

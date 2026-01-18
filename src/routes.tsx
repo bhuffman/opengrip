@@ -9,6 +9,7 @@ import { CalculatorsIndex } from '@/pages/CalculatorsIndex'
 import { CgCalculator } from '@/pages/CgCalculator'
 import { PowerWeightCalculator } from '@/pages/PowerWeightCalculator'
 import { GearingCalculator } from '@/pages/GearingCalculator'
+import { BomTreeCalculatorPage } from '@/pages/BomTreeCalculator'
 import { ChangelogPage } from '@/pages/ChangelogPage'
 import { ContributePage } from '@/pages/ContributePage'
 import { AboutPage } from '@/pages/AboutPage'
@@ -34,6 +35,7 @@ export const routes: RouteObject[] = [
       { path: 'calculators/accel-envelope', element: <PowerWeightCalculator /> },
       { path: 'calculators/power-weight', element: <PowerWeightCalculator /> },
       { path: 'calculators/gearing', element: <GearingCalculator /> },
+      { path: 'calculators/bom-tree', element: <BomTreeCalculatorPage /> },
       { path: 'changelog', element: <ChangelogPage /> },
       { path: 'contribute', element: <ContributePage /> },
       { path: 'about', element: <AboutPage /> },

@@ -1,0 +1,927 @@
+{
+  "globals": {
+    "units": { "length": "mm", "mass": "kg" },
+    "coords": { "x": "forward", "y": "left", "z": "up" },
+    "anchors": {
+      "FrontAxlePlane": { "x": 0 },
+      "RearAxlePlane": { "x": 2750 },
+      "Centerline": { "y": 0 },
+      "Ground": { "z": 0 }
+    }
+  },
+  "materials": {
+    "4130": { "name": "4130 steel", "density_kg_m3": 7850 },
+    "MildSteel": { "name": "Mild steel", "density_kg_m3": 7850 },
+    "6061": { "name": "6061-T6 aluminum", "density_kg_m3": 2700 },
+    "Stainless": { "name": "Stainless steel", "density_kg_m3": 8000 }
+  },
+  "rootId": "veh",
+  "nodes": {
+    "veh": {
+      "id": "veh",
+      "parentId": null,
+      "name": "Vehicle",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "anchor",
+      "anchorRef": "FrontAxlePlane",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" },
+      "params": {
+        "vehicle.wheelbase_mm": 2750,
+        "vehicle.frontTrack_mm": 1600,
+        "vehicle.rearTrack_mm": 1600,
+        "fluid.oil.density_kg_L": 0.87,
+        "fluid.coolant.density_kg_L": 1.03,
+        "fluid.fuel.density_kg_L": 0.74,
+        "scenario.fuel.fillFraction": 0.5
+      }
+    },
+
+    "ax_front": {
+      "id": "ax_front",
+      "parentId": "veh",
+      "name": "Front Axle Group (Unsprung + Wheel-End)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "anchor",
+      "anchorRef": "FrontAxlePlane",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" },
+      "params": {
+        "axle.front.halfTrack_mm": 800
+      }
+    },
+
+    "ax_rear": {
+      "id": "ax_rear",
+      "parentId": "veh",
+      "name": "Rear Axle Group (Unsprung + Wheel-End)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "anchor",
+      "anchorRef": "RearAxlePlane",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" },
+      "params": {
+        "axle.rear.halfTrack_mm": 800
+      }
+    },
+
+    "sprung": {
+      "id": "sprung",
+      "parentId": "veh",
+      "name": "Sprung Mass (Chassis, Powertrain, Body, Interior, Systems)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 1150, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+
+    "chassis": {
+      "id": "chassis",
+      "parentId": "sprung",
+      "name": "Chassis Structure (Steel Tube) - Pattern B Regions",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" },
+      "params": {
+        "chassis.defaultTubeMaterial": "4130"
+      }
+    },
+
+    "ch_front": {
+      "id": "ch_front",
+      "parentId": "chassis",
+      "name": "Chassis Region: Front Clip",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -600, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "ch_cabin": {
+      "id": "ch_cabin",
+      "parentId": "chassis",
+      "name": "Chassis Region: Cabin Cell",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "ch_rear": {
+      "id": "ch_rear",
+      "parentId": "chassis",
+      "name": "Chassis Region: Rear Clip",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 700, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "ch_sides": {
+      "id": "ch_sides",
+      "parentId": "chassis",
+      "name": "Chassis Region: Side Structures",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+
+    "tube_front_main": {
+      "id": "tube_front_main",
+      "parentId": "ch_front",
+      "name": "Front Clip Tubing: Main Members",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 320 },
+      "yMode": "center",
+      "mass": {
+        "mode": "derived",
+        "derivedSpec": {
+          "kind": "tube",
+          "od_mm": 38.1,
+          "wall_mm": 2.1,
+          "length_mm": 22000,
+          "qty": 1,
+          "materialId": "4130"
+        }
+      }
+    },
+    "tube_front_tri": {
+      "id": "tube_front_tri",
+      "parentId": "ch_front",
+      "name": "Front Clip Tubing: Triangulation/Bracing",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 320 },
+      "yMode": "center",
+      "mass": {
+        "mode": "derived",
+        "derivedSpec": {
+          "kind": "tube",
+          "od_mm": 31.8,
+          "wall_mm": 1.65,
+          "length_mm": 26000,
+          "qty": 1,
+          "materialId": "4130"
+        }
+      }
+    },
+
+    "tube_cabin_main": {
+      "id": "tube_cabin_main",
+      "parentId": "ch_cabin",
+      "name": "Cabin Cell Tubing: Primary Structure",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 420 },
+      "yMode": "center",
+      "mass": {
+        "mode": "derived",
+        "derivedSpec": {
+          "kind": "tube",
+          "od_mm": 44.5,
+          "wall_mm": 2.1,
+          "length_mm": 36000,
+          "qty": 1,
+          "materialId": "4130"
+        }
+      }
+    },
+    "tube_cabin_tri": {
+      "id": "tube_cabin_tri",
+      "parentId": "ch_cabin",
+      "name": "Cabin Cell Tubing: Secondary/Bracing",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 420 },
+      "yMode": "center",
+      "mass": {
+        "mode": "derived",
+        "derivedSpec": {
+          "kind": "tube",
+          "od_mm": 31.8,
+          "wall_mm": 1.65,
+          "length_mm": 42000,
+          "qty": 1,
+          "materialId": "4130"
+        }
+      }
+    },
+
+    "tube_rear_main": {
+      "id": "tube_rear_main",
+      "parentId": "ch_rear",
+      "name": "Rear Clip Tubing: Main Members",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 340 },
+      "yMode": "center",
+      "mass": {
+        "mode": "derived",
+        "derivedSpec": {
+          "kind": "tube",
+          "od_mm": 38.1,
+          "wall_mm": 2.1,
+          "length_mm": 26000,
+          "qty": 1,
+          "materialId": "4130"
+        }
+      }
+    },
+    "tube_rear_tri": {
+      "id": "tube_rear_tri",
+      "parentId": "ch_rear",
+      "name": "Rear Clip Tubing: Triangulation/Bracing",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 340 },
+      "yMode": "center",
+      "mass": {
+        "mode": "derived",
+        "derivedSpec": {
+          "kind": "tube",
+          "od_mm": 31.8,
+          "wall_mm": 1.65,
+          "length_mm": 28000,
+          "qty": 1,
+          "materialId": "4130"
+        }
+      }
+    },
+
+    "tube_sides": {
+      "id": "tube_sides",
+      "parentId": "ch_sides",
+      "name": "Side Structures: Rails/Intrusion/Steps",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 260 },
+      "yMode": "center",
+      "mass": {
+        "mode": "derived",
+        "derivedSpec": {
+          "kind": "tube",
+          "od_mm": 38.1,
+          "wall_mm": 2.1,
+          "length_mm": 22000,
+          "qty": 1,
+          "materialId": "4130"
+        }
+      }
+    },
+
+    "floor_panels": {
+      "id": "floor_panels",
+      "parentId": "chassis",
+      "name": "Floors/Shear Panels (Aluminum)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 140 },
+      "yMode": "center",
+      "mass": {
+        "mode": "derived",
+        "derivedSpec": {
+          "kind": "panel",
+          "thickness_mm": 2.0,
+          "area_mm2": 3200000,
+          "qty": 1,
+          "materialId": "6061"
+        }
+      }
+    },
+
+    "chassis_misc": {
+      "id": "chassis_misc",
+      "parentId": "chassis",
+      "name": "Chassis Brackets, Tabs, Fasteners Allowance",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 300 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 18.0 }
+    },
+
+    "powertrain": {
+      "id": "powertrain",
+      "parentId": "sprung",
+      "name": "Powertrain (N52 + Torque Tube + Rear Transaxle)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 250, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+
+    "engine_assy": {
+      "id": "engine_assy",
+      "parentId": "powertrain",
+      "name": "Engine Assembly (BMW N52 NA, accessories included)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -450, "y": 0, "z": 330 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 165.0 },
+      "params": {
+        "engine.oil.capacity_L": 6.5
+      }
+    },
+
+    "clutch_bell": {
+      "id": "clutch_bell",
+      "parentId": "powertrain",
+      "name": "Clutch, Flywheel, Bellhousing",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -250, "y": 0, "z": 300 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 18.0 }
+    },
+
+    "torque_tube": {
+      "id": "torque_tube",
+      "parentId": "powertrain",
+      "name": "Torque Tube + Driveshaft (distributed, approximated)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 450, "y": 0, "z": 220 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 22.0 }
+    },
+
+    "transaxle": {
+      "id": "transaxle",
+      "parentId": "powertrain",
+      "name": "Rear Transaxle + Diff (Sequential)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "anchor",
+      "anchorRef": "RearAxlePlane",
+      "localOffset": { "x": -250, "y": 0, "z": 240 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 68.0 }
+    },
+
+    "halfshafts": {
+      "id": "halfshafts",
+      "parentId": "ax_rear",
+      "name": "Halfshafts / CVs (pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 240 },
+      "yMode": "mirrored",
+      "yAbs_mm": 350,
+      "mass": { "mode": "manual", "value_kg": 12.0 }
+    },
+
+    "fluids": {
+      "id": "fluids",
+      "parentId": "sprung",
+      "name": "Fluids (Oil, Coolant, Fuel - scenario friendly)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 200, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+
+    "fluid_oil": {
+      "id": "fluid_oil",
+      "parentId": "fluids",
+      "name": "Engine Oil (derived from engine capacity, overrideable)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -420, "y": 0, "z": 280 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" },
+      "refs": {
+        "fluid.oil.volume_L": { "kind": "ancestorParam", "key": "engine.oil.capacity_L" }
+      }
+    },
+    "fluid_oil_mass": {
+      "id": "fluid_oil_mass",
+      "parentId": "fluid_oil",
+      "name": "Oil Mass (derived)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": {
+        "mode": "derived",
+        "derivedSpec": { "kind": "massPerLength", "kg_per_m": 0.0, "length_mm": 0, "qty": 1 },
+        "override_kg": 5.655
+      }
+    },
+
+    "fluid_coolant_mass": {
+      "id": "fluid_coolant_mass",
+      "parentId": "fluids",
+      "name": "Coolant Mass (approx 8.0 L)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -650, "y": 0, "z": 260 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 8.24 }
+    },
+
+    "fuel_system": {
+      "id": "fuel_system",
+      "parentId": "fluids",
+      "name": "Fuel System (tank mass + fuel mass)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 520, "y": 0, "z": 210 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" },
+      "params": {
+        "fuel.tank.capacity_L": 45.0
+      }
+    },
+    "fuel_cell": {
+      "id": "fuel_cell",
+      "parentId": "fuel_system",
+      "name": "Fuel Cell / Tank Hardware",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 12.0 }
+    },
+    "fuel_mass": {
+      "id": "fuel_mass",
+      "parentId": "fuel_system",
+      "name": "Fuel Mass (capacity * fillFraction * density)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 16.65 }
+    },
+
+    "steering_eps": {
+      "id": "steering_eps",
+      "parentId": "sprung",
+      "name": "Steering (EPS rack, column, wheel)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -350, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "eps_rack": {
+      "id": "eps_rack",
+      "parentId": "steering_eps",
+      "name": "EPS Rack",
+      "type": "part",
+      "enabled": true,
+      "originMode": "anchor",
+      "anchorRef": "FrontAxlePlane",
+      "localOffset": { "x": 120, "y": 0, "z": 120 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 9.0 }
+    },
+    "steering_column": {
+      "id": "steering_column",
+      "parentId": "steering_eps",
+      "name": "Steering Column + U-joints + Wheel",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -120, "y": 0, "z": 480 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 4.5 }
+    },
+
+    "susp_front": {
+      "id": "susp_front",
+      "parentId": "sprung",
+      "name": "Front Suspension (sprung components: dampers, ARB, rockers)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "anchor",
+      "anchorRef": "FrontAxlePlane",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "front_dampers": {
+      "id": "front_dampers",
+      "parentId": "susp_front",
+      "name": "Front Dampers/Springs (pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -50, "y": 0, "z": 420 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 7.0 }
+    },
+    "front_arb": {
+      "id": "front_arb",
+      "parentId": "susp_front",
+      "name": "Front Anti-roll Bar + Links",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 50, "y": 0, "z": 220 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 3.5 }
+    },
+
+    "susp_rear": {
+      "id": "susp_rear",
+      "parentId": "sprung",
+      "name": "Rear Suspension (sprung components: dampers, ARB, links brackets)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "anchor",
+      "anchorRef": "RearAxlePlane",
+      "localOffset": { "x": 0, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "rear_dampers": {
+      "id": "rear_dampers",
+      "parentId": "susp_rear",
+      "name": "Rear Dampers/Springs (pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -80, "y": 0, "z": 420 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 7.5 }
+    },
+    "rear_arb": {
+      "id": "rear_arb",
+      "parentId": "susp_rear",
+      "name": "Rear Anti-roll Bar + Links",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 40, "y": 0, "z": 230 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 3.0 }
+    },
+
+    "wheels_front": {
+      "id": "wheels_front",
+      "parentId": "ax_front",
+      "name": "Front Wheels/Tires (pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 330 },
+      "yMode": "mirrored",
+      "yAbs_mm": 800,
+      "mass": { "mode": "manual", "value_kg": 40.0 }
+    },
+    "brakes_front": {
+      "id": "brakes_front",
+      "parentId": "ax_front",
+      "name": "Front Brakes (rotors+calipers, pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 280 },
+      "yMode": "mirrored",
+      "yAbs_mm": 800,
+      "mass": { "mode": "manual", "value_kg": 18.0 }
+    },
+    "uprights_front": {
+      "id": "uprights_front",
+      "parentId": "ax_front",
+      "name": "Front Uprights/Hubs/Bearings (pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 300 },
+      "yMode": "mirrored",
+      "yAbs_mm": 800,
+      "mass": { "mode": "manual", "value_kg": 14.0 }
+    },
+    "links_front": {
+      "id": "links_front",
+      "parentId": "ax_front",
+      "name": "Front Suspension Links + Rod Ends (pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -20, "y": 0, "z": 260 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 10.0 }
+    },
+
+    "wheels_rear": {
+      "id": "wheels_rear",
+      "parentId": "ax_rear",
+      "name": "Rear Wheels/Tires (pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 330 },
+      "yMode": "mirrored",
+      "yAbs_mm": 800,
+      "mass": { "mode": "manual", "value_kg": 40.0 }
+    },
+    "brakes_rear": {
+      "id": "brakes_rear",
+      "parentId": "ax_rear",
+      "name": "Rear Brakes (rotors+calipers, pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 280 },
+      "yMode": "mirrored",
+      "yAbs_mm": 800,
+      "mass": { "mode": "manual", "value_kg": 16.0 }
+    },
+    "uprights_rear": {
+      "id": "uprights_rear",
+      "parentId": "ax_rear",
+      "name": "Rear Uprights/Hubs/Bearings (pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 300 },
+      "yMode": "mirrored",
+      "yAbs_mm": 800,
+      "mass": { "mode": "manual", "value_kg": 14.0 }
+    },
+    "links_rear": {
+      "id": "links_rear",
+      "parentId": "ax_rear",
+      "name": "Rear Suspension Links + Rod Ends (pair)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -30, "y": 0, "z": 260 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 12.0 }
+    },
+
+    "body_aero": {
+      "id": "body_aero",
+      "parentId": "sprung",
+      "name": "Body & Aero (non-downforce, anti-lift focus)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 100, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "body_panels": {
+      "id": "body_panels",
+      "parentId": "body_aero",
+      "name": "Body Panels (nose, sides, cover) - aggregate estimate",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 520 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 22.0 }
+    },
+    "undertray_diffuser": {
+      "id": "undertray_diffuser",
+      "parentId": "body_aero",
+      "name": "Undertray + Diffuser (aluminum/composite estimate)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 250, "y": 0, "z": 120 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 18.0 }
+    },
+    "rear_wing": {
+      "id": "rear_wing",
+      "parentId": "body_aero",
+      "name": "Rear Spoiler/Wing (anti-lift, small)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "anchor",
+      "anchorRef": "RearAxlePlane",
+      "localOffset": { "x": 200, "y": 0, "z": 850 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 6.0 }
+    },
+
+    "cooling": {
+      "id": "cooling",
+      "parentId": "sprung",
+      "name": "Cooling Hardware (rads, oil cooler, plumbing)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "anchor",
+      "anchorRef": "FrontAxlePlane",
+      "localOffset": { "x": -350, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "radiators": {
+      "id": "radiators",
+      "parentId": "cooling",
+      "name": "Radiator Pack + Fans",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -150, "y": 0, "z": 360 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 12.0 }
+    },
+    "coolant_plumbing": {
+      "id": "coolant_plumbing",
+      "parentId": "cooling",
+      "name": "Coolant Plumbing / Hardlines / Hoses",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 350, "y": 0, "z": 220 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 4.0 }
+    },
+    "oil_cooler": {
+      "id": "oil_cooler",
+      "parentId": "cooling",
+      "name": "Oil Cooler + Lines",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -120, "y": 0, "z": 260 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 3.0 }
+    },
+
+    "electrical": {
+      "id": "electrical",
+      "parentId": "sprung",
+      "name": "Electrical (battery, harness, ECU, sensors)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 150, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "battery": {
+      "id": "battery",
+      "parentId": "electrical",
+      "name": "Battery (small LiFePO4) - right side",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -50, "y": -250, "z": 220 },
+      "yMode": "right",
+      "mass": { "mode": "manual", "value_kg": 6.0 }
+    },
+    "harness_ecu": {
+      "id": "harness_ecu",
+      "parentId": "electrical",
+      "name": "Wiring Harness + ECU + Data",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 420 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 6.0 }
+    },
+
+    "interior": {
+      "id": "interior",
+      "parentId": "sprung",
+      "name": "Interior / Safety / Occupant",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -50, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "seat": {
+      "id": "seat",
+      "parentId": "interior",
+      "name": "Seat + Mounts",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 260 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 10.0 }
+    },
+    "harness": {
+      "id": "harness",
+      "parentId": "interior",
+      "name": "Harness (6-point)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 520 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 2.0 }
+    },
+    "driver": {
+      "id": "driver",
+      "parentId": "interior",
+      "name": "Driver (toggle-able)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 550 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 82.0 }
+    },
+    "fire_system": {
+      "id": "fire_system",
+      "parentId": "interior",
+      "name": "Fire System",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 120, "y": 0, "z": 250 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 3.0 }
+    },
+
+    "exhaust": {
+      "id": "exhaust",
+      "parentId": "sprung",
+      "name": "Exhaust (headers to muffler)",
+      "type": "assembly",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 100, "y": 0, "z": 0 },
+      "yMode": "center",
+      "mass": { "mode": "aggregateOnly" }
+    },
+    "headers": {
+      "id": "headers",
+      "parentId": "exhaust",
+      "name": "Headers (engine-attached)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": -450, "y": 180, "z": 320 },
+      "yMode": "right",
+      "mass": { "mode": "manual", "value_kg": 7.0 }
+    },
+    "mid_muffler": {
+      "id": "mid_muffler",
+      "parentId": "exhaust",
+      "name": "Midpipe + Muffler (center)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 450, "y": 0, "z": 180 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 10.0 }
+    },
+
+    "misc": {
+      "id": "misc",
+      "parentId": "sprung",
+      "name": "Miscellaneous Allowance (lines, clamps, small brackets)",
+      "type": "part",
+      "enabled": true,
+      "originMode": "parent",
+      "localOffset": { "x": 0, "y": 0, "z": 300 },
+      "yMode": "center",
+      "mass": { "mode": "manual", "value_kg": 12.0 }
+    }
+  }
+}

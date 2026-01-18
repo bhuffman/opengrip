@@ -1,4 +1,11 @@
-import type { AccelCalcStateV1, CalcStateById, CoreStateV1, CgCalcStateV1, GearingCalcStateV1 } from '@/lib/state/types'
+import type {
+  AccelCalcStateV1,
+  BomTreeCalcStateV1,
+  CalcStateById,
+  CoreStateV1,
+  CgCalcStateV1,
+  GearingCalcStateV1,
+} from '@/lib/state/types'
 
 export const CORE_DEFAULTS: CoreStateV1 = {
   massKg: 861,
@@ -36,8 +43,11 @@ export const GEARING_DEFAULTS: GearingCalcStateV1 = {
   targetTopSpeedKph: 220,
 }
 
+export const BOM_TREE_DEFAULTS: BomTreeCalcStateV1 = {}
+
 export const CALC_DEFAULTS: CalcStateById = {
   'cg-load-transfer': CG_DEFAULTS,
   'accel-envelope': ACCEL_DEFAULTS,
   gearing: GEARING_DEFAULTS,
+  'bom-tree': BOM_TREE_DEFAULTS,
 }
